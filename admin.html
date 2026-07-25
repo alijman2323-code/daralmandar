@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Administration — Restaurant Almandar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; background: #f4f5f7; color: #333; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-wrap { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 2rem; }
+    .login-card { background: #fff; border-radius: 16px; padding: 2.5rem; box-shadow: 0 4px 24px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+    .login-card h2 { text-align: center; margin-bottom: 1.5rem; color: #1a1a2e; }
+    .login-card input { width: 100%; padding: 0.8rem 1rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 10px; font-size: 0.95rem; font-family: inherit; }
+    .login-card input:focus { outline: none; border-color: #f5a623; }
+    .login-card button { width: 100%; padding: 0.85rem; background: #1a1a2e; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.3s; }
+    .login-card button:hover { background: #f5a623; color: #1a1a2e; }
+    .error { color: #e74c3c; text-align: center; margin-top: 1rem; font-size: 0.9rem; min-height: 1.2rem; }
+
+    /* Dashboard */
+    .dash { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .dash-header h1 { font-size: 1.5rem; color: #1a1a2e; }
+    .btn-logout { padding: 0.5rem 1.2rem; background: #e74c3c; color: #fff; border: none; border-radius: 8px; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.3s; }
+    .btn-logout:hover { background: #c0392b; }
+
+    /* Form */
+    .form-card { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 2rem; }
+    .form-card h2 { font-size: 1.1rem; color: #1a1a2e; margin-bottom: 1rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid label { display: block; font-size: 0.78rem; font-weight: 600; color: #555; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .form-grid input, .form-grid textarea, .form-grid select { width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.9rem; font-family: inherit; }
+    .form-grid input:focus, .form-grid textarea:focus { outline: none; border-color: #f5a623; }
+    .form-grid textarea { resize: vertical; }
+    .form-grid .check-row { display: flex; align-items: center; gap: 8px; padding-top: 1.4rem; }
+    .form-grid .check-row input { width: auto; margin: 0; }
+    .form-grid .check-row label { margin: 0; text-transform: none; font-size: 0.9rem; }
+    .img-preview { margin-top: 8px; max-width: 160px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+    .btn-submit { display: inline-block; padding: 0.7rem 1.8rem; background: #1a1a2e; color: #fff; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.3s; }
+    .btn-submit:hover { background: #f5a623; color: #1a1a2e; }
+    .btn-cancel-edit { display: inline-block; padding: 0.7rem 1.2rem; background: #eee; color: #555; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 600; font-family: inherit; cursor: pointer; margin-left: 0.5rem; }
+    .btn-cancel-edit:hover { background: #ddd; }
+
+    /* Toast */
+    .toast { position: fixed; top: 20px; right: 20px; padding: 12px 24px; border-radius: 10px; font-size: 0.88rem; font-weight: 500; z-index: 9999; opacity: 0; transform: translateY(-10px); transition: all 0.35s ease; pointer-events: none; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .toast-ok { background: #eafaf1; color: #27ae60; border: 1px solid rgba(39,174,96,0.2); }
+    .toast-err { background: #fdecea; color: #e74c3c; border: 1px solid rgba(231,76,60,0.2); }
+
+    /* Table */
+    .table-card { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .table-card h2 { font-size: 1.1rem; color: #1a1a2e; margin-bottom: 1rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { background: #1a1a2e; color: #fff; padding: 0.7rem 0.8rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    tbody td { padding: 0.6rem 0.8rem; border-bottom: 1px solid #eee; font-size: 0.85rem; vertical-align: middle; }
+    tbody tr:hover { background: #fafafa; }
+    .t-img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+    .t-name { font-weight: 600; color: #1a1a2e; }
+    .t-price { font-weight: 700; color: #d4a017; white-space: nowrap; }
+    .t-cat { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 600; background: rgba(201,168,76,0.15); color: #8a6e2f; text-transform: capitalize; }
+    .t-desc { color: #888; font-size: 0.8rem; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .t-avail { font-size: 0.75rem; font-weight: 600; }
+    .t-avail.yes { color: #27ae60; }
+    .t-avail.no { color: #e74c3c; }
+    .btn-edit, .btn-del { padding: 4px 10px; border: none; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; font-family: inherit; margin-right: 4px; }
+    .btn-edit { background: rgba(52,152,219,0.12); color: #3498db; }
+    .btn-edit:hover { background: rgba(52,152,219,0.25); }
+    .btn-del { background: rgba(231,76,60,0.12); color: #e74c3c; }
+    .btn-del:hover { background: rgba(231,76,60,0.25); }
+    .empty-msg { text-align: center; padding: 2rem; color: #aaa; }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .dash-header { flex-direction: column; gap: 1rem; text-align: center; }
+      .hide-mob { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login-section" class="login-wrap">
+    <div class="login-card">
+      <h2>Connexion Admin</h2>
+      <form id="login-form">
+        <input type="email" id="email" placeholder="Adresse email" required />
+        <input type="password" id="password" placeholder="Mot de passe" required />
+        <button type="submit">Se connecter</button>
+      </form>
+      <p id="error-message" class="error"></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="admin-dashboard" class="dash hidden">
+
+    <div class="dash-header">
+      <h1>Administration Almandar</h1>
+      <button id="logout-btn" class="btn-logout">Déconnexion</button>
+    </div>
+
+    <!-- ADD/EDIT FORM -->
+    <div class="form-card">
+      <h2 id="form-title">Ajouter un plat</h2>
+      <form id="menu-form">
+        <div class="form-grid">
+          <div>
+            <label for="f-name">Nom</label>
+            <input type="text" id="f-name" required />
+          </div>
+          <div>
+            <label for="f-price">Prix (MAD)</label>
+            <input type="number" id="f-price" step="0.01" min="0" required />
+          </div>
+          <div>
+            <label for="f-category">Catégorie</label>
+            <select id="f-category" required>
+              <option value="">Sélectionner une catégorie</option>
+              <option value="tagines">Tagines</option>
+              <option value="pastilla">Pastilla</option>
+              <option value="salades">Salades</option>
+              <option value="omelettes">Omelettes</option>
+              <option value="tacos">Tacos</option>
+              <option value="poulet">Poulet</option>
+              <option value="burgers">Burgers</option>
+              <option value="pizzas">Pizzas</option>
+              <option value="brochettes">Brochettes</option>
+              <option value="shawarmas">Shawarmas</option>
+              <option value="paninis">Paninis</option>
+              <option value="burritos">Burritos</option>
+              <option value="soupes">Soupes</option>
+              <option value="lasagnes">Lasagnes</option>
+              <option value="poissons">Poissons</option>
+              <option value="vegetarien">Végétarien</option>
+              <option value="fraiches">Boissons Fraîches</option>
+              <option value="chaudes">Boissons Chaudes</option>
+            </select>
+          </div>
+          <div>
+            <label for="f-image">Image</label>
+            <input type="file" id="f-image" accept="image/*" />
+            <img id="f-preview" class="img-preview hidden" />
+          </div>
+          <div class="full">
+            <label for="f-desc">Description</label>
+            <textarea id="f-desc" rows="2"></textarea>
+          </div>
+          <div>
+            <div class="check-row">
+              <input type="checkbox" id="f-available" checked />
+              <label for="f-available">Disponible</label>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="form-submit-btn">Ajouter un plat</button>
+        <button type="button" class="btn-cancel-edit hidden" id="cancel-edit-btn">Annuler</button>
+      </form>
+    </div>
+
+    <!-- MENU TABLE -->
+    <div class="table-card">
+      <h2>Articles du menu</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Nom</th>
+              <th>Catégorie</th>
+              <th>Prix</th>
+              <th class="hide-mob">Description</th>
+              <th class="hide-mob">Disponible</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="menu-table-body">
+            <tr><td colspan="7" class="empty-msg">Chargement...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    window._db = window.supabase
+      ? window.supabase.createClient('https://tmuuwafaedgnfsczhbpc.supabase.co', 'sb_publishable_nJDrfiMZX11O1uq6rZcHxg_wnRS6H8A')
+      : null;
+  </script>
+  <script src="admin.js"></script>
+</body>
+</html>
